@@ -1,0 +1,110 @@
+SCRIPT UTLIZADO EN R3-DHCP
+
+enable
+configure terminal
+hostname R3-DHCP
+no ip domain-lookup
+banner motd #Acceso restringido - Diego Tineo - 20260535#
+enable secret Cisco123
+service password-encryption
+line console 0
+password Cisco123
+login
+exit
+line vty 0 15
+password Cisco123
+login
+exit
+
+interface gi0/0/0
+ip address 5.35.75.101 255.255.255.252
+no shutdown
+exit
+
+interface gi0/1/0
+ip address 5.35.75.105 255.255.255.252
+no shutdown
+exit
+
+interface gi0/2/0
+ip address 5.35.75.97 255.255.255.252
+no shutdown
+exit
+
+interface gi0/3/0
+ip address 209.165.200.225 255.255.255.248
+no shutdown
+exit
+
+service dhcp
+ip dhcp excluded-address 5.35.74.129 5.35.74.132
+ip dhcp excluded-address 5.35.74.1
+ip dhcp excluded-address 5.35.75.1
+ip dhcp excluded-address 5.35.75.65
+ip dhcp excluded-address 5.35.72.1 5.35.72.10
+ip dhcp excluded-address 5.35.64.1 5.35.64.3
+ip dhcp excluded-address 5.35.75.33 5.35.75.35
+ip dhcp excluded-address 5.35.75.113 5.35.75.117
+ip dhcp pool SERVIDORES
+network 5.35.74.128 255.255.255.128
+default-router 5.35.74.129
+dns-server 5.35.74.131
+exit
+
+ip dhcp pool EMPLEADOS
+network 5.35.74.0 255.255.255.128
+default-router 5.35.74.1
+dns-server 5.35.74.131
+exit
+
+ip dhcp pool FINANZAS
+network 5.35.75.0 255.255.255.224
+default-router 5.35.75.1
+dns-server 5.35.74.131
+exit
+
+ip dhcp pool TI
+network 5.35.75.64 255.255.255.224
+default-router 5.35.75.65
+dns-server 5.35.74.131
+exit
+
+ip dhcp pool WIFI
+network 5.35.72.0 255.255.254.0
+default-router 5.35.72.1
+dns-server 5.35.74.131
+option 43 hex f104.0523.4802
+exit
+
+ip dhcp pool DOCENTES
+network 5.35.64.0 255.255.248.0
+default-router 5.35.64.1
+dns-server 5.35.74.131
+exit
+
+ip dhcp pool ACADEMICOS
+network 5.35.75.32 255.255.255.224
+default-router 5.35.75.33
+dns-server 5.35.74.131
+exit
+
+ip dhcp pool ADMIN
+network 5.35.75.112 255.255.255.240
+default-router 5.35.75.113
+dns-server 5.35.74.131
+exit
+
+ip route 5.35.74.128 255.255.255.128 5.35.75.98
+ip route 5.35.74.0 255.255.255.128 5.35.75.98
+ip route 5.35.75.0 255.255.255.224 5.35.75.98
+ip route 5.35.75.64 255.255.255.224 5.35.75.98
+ip route 5.35.72.0 255.255.254.0 5.35.75.98
+ip route 5.35.64.0 255.255.248.0 5.35.75.106
+ip route 5.35.64.0 255.255.248.0 5.35.75.102 10
+ip route 5.35.75.32 255.255.255.224 5.35.75.106
+ip route 5.35.75.32 255.255.255.224 5.35.75.102 10
+ip route 5.35.75.112 255.255.255.240 5.35.75.106
+ip route 5.35.75.112 255.255.255.240 5.35.75.102 10
+ip route 0.0.0.0 0.0.0.0 209.165.200.226
+end
+wr
