@@ -1,7 +1,8 @@
-CONFIGURACION DEL ISP
-
 enable
 configure terminal
+
+! Configuración básica y seguridad
+
 hostname ISP
 no ip domain-lookup
 banner motd #Acceso restringido - Diego Tineo - 20260535#
@@ -16,15 +17,19 @@ password Cisco123
 login
 exit
 
+! Configuración de interfaces
+
 interface gi0/0/0
 ip address 209.165.200.226 255.255.255.248
 no shutdown
 exit
-
 interface gi0/0
 ip address 8.8.8.1 255.255.255.0
 no shutdown
 exit
+
+! Ruteo estático
+
 ip route 5.35.64.0 255.255.240.0 209.165.200.225
 end
 wr
