@@ -1,5 +1,6 @@
 SCRIPT UTLIZADO EN SW2
 
+!  Configuración inicial del dispositivo
 enable
 configure terminal
 hostname SW2
@@ -7,14 +8,20 @@ no ip domain-lookup
 banner motd #Acceso restringido - Diego Tineo - 20260535#
 enable secret Cisco123
 service password-encryption
+
+!  Configuración de acceso por consola
 line console 0
 password Cisco123
 login
 exit
+
+!  Configuración de acceso remoto por líneas VTY
 line vty 0 15
 password Cisco123
 login
 exit
+
+!  Creación y asignación de nombres a las VLAN
 vlan 300
 name Docentes_Estudiantes
 vlan 500
@@ -22,8 +29,12 @@ name Academicos
 vlan 999
 name Admin_Nativa
 exit
+
+!  Configuración de Spanning Tree (Rapid-PVST)
 spanning-tree mode rapid-pvst
 spanning-tree vlan 300,500,999 root primary
+
+!  Configuración del enlace troncal (Trunk)
 interface gi0/1
 switchport mode trunk
 switchport trunk native vlan 999
@@ -31,6 +42,8 @@ switchport trunk allowed vlan 300,500,999
 switchport nonegotiate
 no shutdown
 exit
+
+!  Configuración de EtherChannel mediante LACP
 interface range fa0/23-24
 switchport mode trunk
 switchport trunk native vlan 999
@@ -39,6 +52,8 @@ switchport nonegotiate
 channel-group 1 mode active
 no shutdown
 exit
+
+!  Configuración de la interfaz lógica Port-Channel
 interface port-channel 1
 switchport mode trunk
 switchport trunk native vlan 999
@@ -46,14 +61,19 @@ switchport trunk allowed vlan 300,500,999
 switchport nonegotiate
 no shutdown
 exit
+
+!  Asignación de puertos de acceso a las VLAN
 interface range fa0/9, fa0/17
 switchport mode access
 switchport access vlan 500
 exit
+
 interface range fa0/5-6, fa0/20
 switchport mode access
 switchport access vlan 300
 exit
+
+!  Configuración de seguridad en los puertos de acceso
 interface range fa0/5-6, fa0/9, fa0/17, fa0/20
 switchport nonegotiate
 spanning-tree portfast
@@ -64,40 +84,61 @@ switchport port-security mac-address sticky
 switchport port-security violation shutdown
 no shutdown
 exit
+
+!  Configuración de la interfaz VLAN de administración (SVI)
 interface vlan 999
 ip address 5.35.75.117 255.255.255.240
 no shutdown
 exit
+
+!  Configuración de la puerta de enlace predeterminada
 ip default-gateway 5.35.75.113
+
+!  Configuración inicial de DHCP Snooping
 ip dhcp snooping
 ip dhcp snooping vlan 300,500
 no ip dhcp snooping information option
+
+
+!  Configuración de interfaces confiables (Trusted)
 interface gi0/1
 ip dhcp snooping trust
 ip arp inspection trust
 exit
+
 interface range fa0/23-24
 ip dhcp snooping trust
 ip arp inspection trust
 exit
+
+!  Limitación de tráfico DHCP en puertos de acceso
 interface range fa0/5-6, fa0/9, fa0/17, fa0/20
 ip dhcp snooping limit rate 15
 exit
+
+!  Configuración de Dynamic ARP Inspection (DAI)
 ip arp inspection vlan 300,500
+
+!  Deshabilitación de puertos no utilizados
+Se asignan los puertos sin utilizar a la VLAN 999 y se deshabilitan para reducir posibles accesos no autorizados.
 interface range fa0/1-4, fa0/7-8, fa0/10-16, fa0/18-19, fa0/21-22
 switchport mode access
 switchport access vlan 999
 shutdown
 exit
+
 interface gi0/2
 switchport mode access
 switchport access vlan 999
 shutdown
+
+!  Finalización y guardado de la configuración
 end
 wr
 
-CORECCION DE ERRORES
+!  Corrección de errores
 
+!  Desactivación de DHCP Snooping y Dynamic ARP Inspection
 configure terminal
 no ip arp inspection vlan 300,500
 no ip dhcp snooping vlan 300,500
