@@ -2,6 +2,9 @@ SCRIPT UTLIZADO EN R2
 
 enable
 configure terminal
+
+! Configuración básica y seguridad
+
 hostname R2
 no ip domain-lookup
 banner motd #Acceso restringido - Diego Tineo - 20260535#
@@ -15,6 +18,8 @@ line vty 0 15
 password Cisco123
 login
 exit
+
+! Configuración de interfaces, subinterfaces, HSRP y DHCP relay
 
 interface gi0/1
 no shutdown
@@ -51,6 +56,9 @@ interface gi0/1/0
 ip address 5.35.75.106 255.255.255.252
 no shutdown
 exit
+
+! Ruteo estático
+
 ip route 0.0.0.0 0.0.0.0 5.35.75.105
 end
 wr
