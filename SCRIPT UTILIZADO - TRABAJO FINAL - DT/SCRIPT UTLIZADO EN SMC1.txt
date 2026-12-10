@@ -1,6 +1,7 @@
 SCRIPT UTLIZADO EN SMC1
 
 
+1. Configuración inicial del dispositivo
 enable
 configure terminal
 hostname SMC1
@@ -8,22 +9,29 @@ no ip domain-lookup
 banner motd #Acceso restringido - Diego Tineo - 20260535#
 enable secret Cisco123
 service password-encryption
+
+
+2. Configuración de acceso por consola
 line console 0
 password Cisco123
 login
 exit
+
+
+3. Configuración de SSH y usuarios locales
 ip domain-name itla.edu.do
 username Admin secret Cisco123
 username 20260535 secret Cisco123
 crypto key generate rsa
 2048
-
-
 ip ssh version 2
 line vty 0 15
 login local
 transport input ssh
 exit
+
+
+4. Creación y asignación de nombres a las VLAN
 vlan 2
 name Servidores
 vlan 3
@@ -37,40 +45,62 @@ name WIFI
 vlan 7
 name Nativa
 exit
+
+
+5. Configuración de Spanning Tree (Rapid-PVST)
 spanning-tree mode rapid-pvst
 spanning-tree vlan 2-7 root primary
+
+
+6. Habilitación del enrutamiento de capa 3
 ip routing
+
+
+7. Configuración de las interfaces VLAN (SVI) y DHCP Relay
 interface vlan 2
 ip address 5.35.74.129 255.255.255.128
 ip helper-address 5.35.75.97
 no shutdown
 exit
+
 interface vlan 3
 ip address 5.35.74.1 255.255.255.128
 ip helper-address 5.35.75.97
 no shutdown
 exit
+
 interface vlan 4
 ip address 5.35.75.1 255.255.255.224
 ip helper-address 5.35.75.97
 no shutdown
 exit
+
 interface vlan 5
 ip address 5.35.75.65 255.255.255.224
 ip helper-address 5.35.75.97
 no shutdown
 exit
+
 interface vlan 6
 ip address 5.35.72.1 255.255.254.0
 ip helper-address 5.35.75.97
 no shutdown
 exit
+
+
+8. Configuración de la interfaz física de capa 3
 interface gi1/1/1
 no switchport
 ip address 5.35.75.98 255.255.255.252
 no shutdown
 exit
+
+
+9. Configuración de la ruta estática por defecto
 ip route 0.0.0.0 0.0.0.0 5.35.75.97
+
+
+10. Configuración de EtherChannel mediante LACP
 interface range gi1/0/22-23
 switchport mode trunk
 switchport trunk native vlan 7
@@ -78,24 +108,36 @@ switchport trunk allowed vlan 2-7
 switchport nonegotiate
 channel-group 2 mode active
 no shutdown
- exit
+exit
+
+
+11. Configuración de la interfaz lógica Port-Channel
 interface port-channel 2
- switchport mode trunk
- switchport trunk native vlan 7
- switchport trunk allowed vlan 2-7
- switchport nonegotiate
- no shutdown
- exit
+switchport mode trunk
+switchport trunk native vlan 7
+switchport trunk allowed vlan 2-7
+switchport nonegotiate
+no shutdown
+exit
+
+
+12. Configuración de otro enlace troncal (Trunk)
 interface gi1/0/24
- switchport mode trunk
- switchport trunk native vlan 7
- switchport trunk allowed vlan 2-7
- switchport nonegotiate
- no shutdown
- exit
+switchport mode trunk
+switchport trunk native vlan 7
+switchport trunk allowed vlan 2-7
+switchport nonegotiate
+no shutdown
+exit
+
+
+13. Configuración de puertos de acceso no utilizados
 interface range gi1/0/1-21, gi1/1/2-4
 switchport mode access
 switchport access vlan 7
 shutdown
+
+
+14. Finalización y guardado de la configuración
 end
 wr
