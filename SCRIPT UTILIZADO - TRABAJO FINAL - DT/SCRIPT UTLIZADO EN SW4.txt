@@ -1,5 +1,6 @@
 SCRIPT UTLIZADO EN SW4
 
+! Configuración inicial del dispositivo
 enable
 configure terminal
 hostname SW4
@@ -7,20 +8,31 @@ no ip domain-lookup
 banner motd #Acceso restringido - Diego Tineo - 20260535#
 enable secret Cisco123
 service password-encryption
+
+!  Configuración de acceso por consola
 line console 0
 password Cisco123
 login
 exit
+
+! Configuración de acceso remoto por líneas VTY
 line vty 0 15
 password Cisco123
 login
 exit
+
+! Creación y asignación de nombres a las VLAN
 vlan 6
 name WIFI
 vlan 7
 name Nativa
 exit
+
+! Configuración de Spanning Tree (Rapid-PVST)
 spanning-tree mode rapid-pvst
+
+! Configuración del enlace troncal (Trunk)
+Se configura la interfaz GigabitEthernet 0/1 como enlace troncal para transportar las VLAN permitidas.
 interface gi0/1
 switchport mode trunk
 switchport trunk native vlan 7
@@ -28,75 +40,101 @@ switchport trunk allowed vlan 2-7
 switchport nonegotiate
 no shutdown
 exit
+
+! Configuración del puerto de acceso para WIFI
+Se asigna la interfaz GigabitEthernet 0/2 a la VLAN 6 y se aplican medidas de seguridad.
 interface gi0/2
- switchport mode access
- switchport access vlan 6
- switchport nonegotiate
- spanning-tree portfast
- spanning-tree bpduguard enable
- switchport port-security
- switchport port-security maximum 2
- switchport port-security mac-address sticky
- switchport port-security violation shutdown
- no shutdown
- exit
+switchport mode access
+switchport access vlan 6
+switchport nonegotiate
+spanning-tree portfast
+spanning-tree bpduguard enable
+switchport port-security
+switchport port-security maximum 2
+switchport port-security mac-address sticky
+switchport port-security violation shutdown
+no shutdown
+exit
+
+! Configuración de puertos de acceso para WIFI
+Se asignan las interfaces FastEthernet 0/2 y 0/3 a la VLAN 6, aplicando las mismas medidas de seguridad.
 interface range fa0/2-3
- switchport mode access
- switchport access vlan 6
- switchport nonegotiate
- spanning-tree portfast
- spanning-tree bpduguard enable
- switchport port-security
- switchport port-security maximum 2
- switchport port-security mac-address sticky
- switchport port-security violation shutdown
- no shutdown
- exit
- 
+switchport mode access
+switchport access vlan 6
+switchport nonegotiate
+spanning-tree portfast
+spanning-tree bpduguard enable
+switchport port-security
+switchport port-security maximum 2
+switchport port-security mac-address sticky
+switchport port-security violation shutdown
+no shutdown
+exit
+
+! Configuración inicial de DHCP Snooping
 ip dhcp snooping
 ip dhcp snooping vlan 6
 no ip dhcp snooping information option
+
+! Configuración de interfaces confiables (Trusted)
+Se establece el enlace troncal como interfaz confiable para DHCP Snooping y Dynamic ARP Inspection.
 interface gi0/1
 ip dhcp snooping trust
 ip arp inspection trust
 exit
 
+! Deshabilitación de un puerto no utilizado
 interface fa0/1
 switchport mode access
 switchport access vlan 7
 shutdown
 exit
 
+! Configuración de confianza para Dynamic ARP Inspection
 interface gi0/2
 ip arp inspection trust
 exit
+
+! Limitación de tráfico DHCP en puertos de acceso
 interface range fa0/2-3
 ip dhcp snooping limit rate 15
 exit
- 
+
+! Configuración de Dynamic ARP Inspection (DAI)
 ip arp inspection vlan 6
+
+! Deshabilitación de puertos no utilizados
+Se asignan las interfaces restantes a la VLAN 7 y se deshabilitan administrativamente.
 interface range fa0/4-24
 switchport mode access
 switchport access vlan 7
 shutdown
+
+! Finalización y guardado de la configuración
 end
 wr
 
+!  Corrección de errores
 
-CORECCION DE ERRORES
-
+! Desactivación de DHCP Snooping y Dynamic ARP Inspection
 configure terminal
 no ip arp inspection vlan 6
 no ip dhcp snooping vlan 6
 no ip dhcp snooping
+
+! Deshabilitación temporal de interfaces y ajustes de Port Security
+Se apagan las interfaces indicadas para retirar configuraciones de seguridad que estaban generando inconvenientes. Posteriormente, se vuelven a habilitar.
 int g0/2
 shutdown
 no switchport port-security
 no shutdown
+
 interface range fa0/2-3
- shutdown
- no switchport port-security
- no switchport port-security mac-address sticky
- no shutdown
+shutdown
+no switchport port-security
+no switchport port-security mac-address sticky
+no shutdown
+
+! Finalización y guardado de las correcciones
 end
 wr
